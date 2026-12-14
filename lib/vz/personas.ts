@@ -72,3 +72,26 @@ export const PERSONAS: Persona[] = [
 export function getPersona(id: string | undefined | null): Persona {
   return PERSONAS.find((p) => p.id === id) ?? PERSONAS[0];
 }
+
+export type TutorGender = 'female' | 'male';
+
+/** The one teacher a class gets for a tutor persona: name, voice gender, face and colour. */
+export function teacherFor(
+  personaId: string | undefined | null,
+  tutorGender?: 'akka' | 'anna',
+): { id: string; name: string; gender: TutorGender; avatar: string; color: string } {
+  const p = getPersona(personaId);
+  switch (p.id) {
+    case 'akka-anna':
+      return tutorGender === 'anna'
+        ? { id: 'vz-teacher-anna', name: 'Anna', gender: 'male', avatar: '/avatars/instructor.png', color: '#f97316' }
+        : { id: 'vz-teacher-akka', name: 'Akka', gender: 'female', avatar: '/avatars/assist-2.png', color: '#ec4899' };
+    case 'strict-teacher':
+      return { id: 'vz-teacher-strict', name: p.teacherName, gender: 'female', avatar: '/avatars/assist.png', color: '#4f46e5' };
+    case 'storyteller':
+      return { id: 'vz-teacher-story', name: p.teacherName, gender: 'male', avatar: '/avatars/teacher.png', color: '#10b981' };
+    case 'science-explorer':
+    default:
+      return { id: 'vz-teacher-science', name: p.teacherName, gender: 'female', avatar: '/avatars/teacher-2.png', color: '#06b6d4' };
+  }
+}

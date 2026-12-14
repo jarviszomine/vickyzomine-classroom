@@ -5,6 +5,7 @@
  * so the classroom engine, discussion and preview resolve voices and split
  * text the same way, and the rules can be tested in a plain Node environment.
  */
+import { bestVoice, isNoveltyVoice, preferredTeacherGender } from './good-voices';
 
 const CJK_LANG_THRESHOLD = 0.3;
 
@@ -53,11 +54,18 @@ export function resolveBrowserVoice(
           (voice) => voice.voiceURI === target || voice.name === target || voice.lang === target,
         ) || null
       : null;
-  if (matchedVoice) {
+  // Vickyzomine: a saved novelty voice ("Whisper", "Bad News"…) is never used.
+  if (matchedVoice && !isNoveltyVoice(matchedVoice.name)) {
     return { voice: matchedVoice, lang: matchedVoice.lang || detectSpeechLang(text, locale) };
   }
 
   const lang = detectSpeechLang(text, locale);
+  // Vickyzomine: choose a natural voice ourselves instead of the browser's first match
+  // for the language, which on a Mac can be a novelty voice.
+  const good = bestVoice(voices, lang, preferredTeacherGender());
+  if (good && (good.lang || '').split('-')[0].toLowerCase() === lang.split('-')[0].toLowerCase()) {
+    return { voice: good, lang: good.lang || lang };
+  }
   if (lang === 'vi-VN') {
     const viVoice = voices.find((voice) => voice.lang?.toLowerCase().startsWith('vi'));
     if (viVoice) return { voice: viVoice, lang: viVoice.lang };

@@ -435,7 +435,9 @@ describe('BrowserSpeechPlayer', () => {
       const local = fakeVoice('urn:local', 'zh-CN');
       const { synth, player } = setup({ voices: [network] });
       await player.play('One. Two.', { voice: 'urn:local' });
-      expect(synth.last.voice).toBeNull();
+      // Vickyzomine: until the picked voice loads, a good voice of the language
+      // speaks (not the browser's first match, which can be a novelty voice).
+      expect(synth.last.voice).toBe(network);
       synth.setVoices([network, local]);
       synth.finish();
       expect(synth.last.voice).toBe(local);

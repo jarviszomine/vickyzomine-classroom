@@ -128,6 +128,7 @@ import { generationRunConfig } from './config';
 import { runFailureCode, type RunFailureCode } from './failure-code';
 import { reportCommittedRunEvents } from './hook-events';
 import type { RunMaterialImage, RunStepServices } from './services';
+import { vzTeacherAgent } from '@/lib/vz/teacher';
 import {
   commitGenerationRun,
   commitGenerationRunIn,
@@ -911,7 +912,15 @@ async function executeClaimedRun(
       };
     };
     let result: GenerationRunAgentsResult;
-    if (input.agents.mode === 'auto') {
+    // Vickyzomine: one teacher, the active child's chosen tutor (no invented roles).
+    const vzTeacher = vzTeacherAgent();
+    if (vzTeacher) {
+      result = {
+        agents: [{ id: vzTeacher.id, name: vzTeacher.name, role: vzTeacher.role, persona: vzTeacher.persona }],
+        agentIds: [vzTeacher.id],
+        generatedAgentConfigs: [vzTeacher],
+      };
+    } else if (input.agents.mode === 'auto') {
       try {
         const target = await services.narrationTarget(owner);
         const profiles = await withDeadline(

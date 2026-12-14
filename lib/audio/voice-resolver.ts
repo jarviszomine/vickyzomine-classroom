@@ -23,6 +23,7 @@ import {
   normalizeVoxCPMBackend,
   voxCPMBackendSupportsReferenceAudio,
 } from '@/lib/audio/voxcpm';
+import { rankVoices, voiceGender } from './good-voices';
 
 export interface ResolvedVoice {
   providerId: TTSProviderId;
@@ -604,9 +605,11 @@ export function getEnabledProvidersWithVoices(
 }
 
 /** A browser SpeechSynthesisVoice, narrowed to what the picker needs. */
+
 export interface BrowserVoiceLike {
   voiceURI: string;
   name: string;
+  lang?: string;
 }
 
 /**
@@ -632,7 +635,13 @@ export function getSelectableProvidersWithVoices(
     ) &&
     browserVoices.length > 0
   ) {
-    const voices = browserVoices.map((v) => ({ id: v.voiceURI, name: v.name }));
+    // Vickyzomine: natural voices only, best first, with gender so a female
+    // teacher gets a female voice (see good-voices.ts).
+    const voices = rankVoices(browserVoices, 'en-IN').map((v) => ({
+      id: v.voiceURI,
+      name: v.name,
+      ...(voiceGender(v.name) ? { gender: voiceGender(v.name) } : {}),
+    }));
     providers.push({
       providerId: BROWSER_NATIVE_TTS_PROVIDER_ID,
       providerName: 'Browser Native',

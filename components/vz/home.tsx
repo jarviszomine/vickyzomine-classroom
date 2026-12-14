@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Check, ChevronDown, Cpu, Pencil, UserPlus } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { getState, switchKid } from '@/lib/vz/client';
-import { getPersona } from '@/lib/vz/personas';
+import { getState, saveKid, switchKid } from '@/lib/vz/client';
+import { getPersona, teacherFor, type PersonaId } from '@/lib/vz/personas';
 import type { KidProfile, VzPublicState } from '@/lib/vz/types';
 
 /**
@@ -33,7 +33,24 @@ export function useVzHome() {
 
   const kid = state?.kids.find((k) => k.id === state.activeKidId) ?? state?.kids[0];
   const select = useCallback(async (id: string) => setState(await switchKid(id)), []);
-  return { state, kid, select };
+  /** Pick the class teacher: saved as the child's tutor, so every request uses it. */
+  const pickTeacher = useCallback(
+    async (persona: PersonaId, tutorGender?: 'akka' | 'anna') => {
+      if (!kid) return;
+      setState(await saveKid({ ...kid, persona, ...(tutorGender ? { tutorGender } : {}) }));
+    },
+    [kid],
+  );
+  useEffect(() => {
+    // The browser voice for the teacher follows the tutor's gender.
+    if (!kid) return;
+    try {
+      localStorage.setItem('vz.teacherGender', teacherFor(kid.persona, kid.tutorGender).gender);
+    } catch {
+      /* ignore */
+    }
+  }, [kid]);
+  return { state, kid, select, pickTeacher };
 }
 
 export function teacherNameFor(kid: KidProfile): string {
@@ -188,6 +205,103 @@ export function LessonIdeas({ kid, onPick }: { kid: KidProfile | undefined; onPi
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+const TEACHER_CHOICES: { persona: PersonaId; gender?: 'akka' | 'anna'; label: string; emoji: string; note: string }[] = [
+  { persona: 'akka-anna', gender: 'akka', label: 'Akka', emoji: '🤗', note: 'Warm, patient, always cheering' },
+  { persona: 'akka-anna', gender: 'anna', label: 'Anna', emoji: '😊', note: 'Warm, patient, always cheering' },
+  { persona: 'strict-teacher', label: 'Strict Teacher', emoji: '📏', note: 'Structured, exam-ready practice' },
+  { persona: 'storyteller', label: 'Kathai Thaatha', emoji: '📖', note: 'Stories, games, everyday examples' },
+  { persona: 'science-explorer', label: 'Dr. Explorer', emoji: '🔬', note: 'Curious, hands-on, asks "why?"' },
+];
+
+/**
+ * Replaces OpenMAIC's agent bar (teacher + AI classmates): the class has one teacher,
+ * and this picks which one. The choice becomes the child's tutor.
+ */
+export function TeacherPicker({
+  kid,
+  onPick,
+}: {
+  kid: KidProfile | undefined;
+  onPick: (persona: PersonaId, gender?: 'akka' | 'anna') => Promise<void>;
+}) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [open]);
+  if (!kid) return null;
+  const current = teacherFor(kid.persona, kid.tutorGender);
+  const isCurrent = (c: (typeof TEACHER_CHOICES)[number]) =>
+    c.persona === kid.persona && (c.persona !== 'akka-anna' || (c.gender ?? 'akka') === (kid.tutorGender ?? 'akka'));
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="flex items-center gap-2 rounded-full border border-slate-200 bg-white/70 py-1 pl-1 pr-3 text-sm shadow-sm hover:border-violet-400 dark:border-white/10 dark:bg-white/5"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        data-testid="vz-teacher-picker"
+      >
+        <img src={current.avatar} alt="" className="h-7 w-7 rounded-full object-cover" />
+        <span className="text-left leading-tight">
+          <span className="block text-[10px] uppercase tracking-wider text-slate-500">Teacher</span>
+          <span className="block font-medium">{current.name}</span>
+        </span>
+        <ChevronDown className="h-4 w-4 text-slate-400" />
+      </button>
+      {open && (
+        <div
+          role="listbox"
+          className="absolute right-0 z-50 mt-2 w-72 rounded-xl border border-slate-200 bg-white p-1 shadow-xl dark:border-white/10 dark:bg-slate-900"
+        >
+          <div className="px-3 pb-1 pt-2 text-xs text-slate-500">Who should teach {kid.name}&apos;s class?</div>
+          {TEACHER_CHOICES.map((c) => {
+            const t = teacherFor(c.persona, c.gender);
+            return (
+              <button
+                key={c.label}
+                type="button"
+                role="option"
+                aria-selected={isCurrent(c)}
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  try {
+                    await onPick(c.persona, c.gender);
+                    setOpen(false);
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+                className={cn(
+                  'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-violet-50 dark:hover:bg-white/5',
+                  isCurrent(c) && 'bg-violet-50 dark:bg-white/10',
+                )}
+              >
+                <img src={t.avatar} alt="" className="h-8 w-8 rounded-full object-cover" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium">
+                    {c.emoji} {c.label}
+                  </span>
+                  <span className="block text-xs text-slate-500">{c.note}</span>
+                </span>
+                {isCurrent(c) && <Check className="h-4 w-4 text-violet-600" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

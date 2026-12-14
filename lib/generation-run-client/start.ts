@@ -26,6 +26,12 @@ export class RunStartRefusedError extends Error {
 
 /** The agents the course is taught by, as the learner selected them. */
 export async function selectedRunAgents(): Promise<StartRunInput['agents']> {
+  // Vickyzomine: one teacher per class (the server swaps in the child's chosen tutor).
+  return { mode: 'preset', agentIds: ['default-1'] };
+}
+
+/** OpenMAIC's own selection (teacher plus classmates), kept for reference. */
+export async function _openmaicSelectedRunAgents(): Promise<StartRunInput['agents']> {
   // The owner's custom agents come from the server: wait for them (with a
   // bound) before the selection is read, or a custom agent would be dropped
   // as unknown.
