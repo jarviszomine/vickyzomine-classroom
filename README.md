@@ -3,7 +3,7 @@
 </p>
 
 <p align="center"><b>A personal AI tutor for your child, running on your own computer.</b><br>
-Type a topic, and an AI teacher, AI classmates, slides, a whiteboard, hands-on activities and a quiz are made for <i>your</i> child: their age, class, syllabus, the subjects they need help with, and the things they love.</p>
+Type a topic, and an AI teacher, games, hands-on activities, picture slides, a whiteboard and a quiz are made for <i>your</i> child: their age, class, syllabus, the subjects they need help with, and the things they love.</p>
 
 ---
 

@@ -143,7 +143,7 @@ export default function SetupPage() {
 
         <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Vanakkam! Let&apos;s connect your AI 👋</h1>
         <p className="mt-2 max-w-2xl text-slate-600 dark:text-slate-400">
-          Your child&apos;s teacher, classmates and quizzes are made by an AI you already have. Pick one. You can change it any time from
+          Your child&apos;s teacher, games and quizzes are made by an AI you already have. Pick one. You can change it any time from
           the menu next to your child&apos;s name → AI setup. Your settings and your child&apos;s profile stay on this computer; only lesson
           requests go to the AI you pick.
         </p>
