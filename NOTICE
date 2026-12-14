@@ -1,0 +1,13 @@
+Vickyzomine AI Classroom
+Copyright (c) 2026 Vickyzomine
+
+This product is a modified version of OpenMAIC (https://github.com/THU-MAIC/OpenMAIC),
+Copyright (c) 2026 THU-MAIC, licensed under the MIT License (see LICENSE).
+
+Changes in this distribution include: a first-run AI setup (ChatGPT sign-in, Claude
+subscription through the local vz-helper, or an OpenAI-compatible API key), child
+profiles and tutor personas that personalize every model request, a redesigned home
+page, Vickyzomine branding, and one-command Docker start scripts.
+
+"OpenMAIC" is the name of the upstream project. This distribution is not affiliated
+with or endorsed by THU-MAIC, OpenAI or Anthropic.
