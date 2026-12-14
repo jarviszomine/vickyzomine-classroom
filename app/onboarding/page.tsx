@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Loader2, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { StepDots, VzBackdrop, Wordmark } from '@/components/vz/brand';
 import { deleteKid, getState, saveKid } from '@/lib/vz/client';
+import { VOICE_OPTIONS, type VoiceOption } from '@/lib/vz/voices';
 import { PERSONAS, type PersonaId } from '@/lib/vz/personas';
 import type { KidProfile } from '@/lib/vz/types';
 
@@ -84,6 +85,8 @@ function Onboarding() {
   const [interestText, setInterestText] = useState('');
   const [persona, setPersona] = useState<PersonaId>('akka-anna');
   const [tutorGender, setTutorGender] = useState<'akka' | 'anna'>('akka');
+  const [voiceFemale, setVoiceFemale] = useState(VOICE_OPTIONS.female[0].id);
+  const [voiceMale, setVoiceMale] = useState(VOICE_OPTIONS.male[0].id);
 
   useEffect(() => {
     getState()
@@ -110,6 +113,8 @@ function Onboarding() {
           setInterestText(known.filter((x) => !INTEREST_IDEAS.includes(x)).join(', '));
           setPersona(k.persona);
           setTutorGender(k.tutorGender ?? 'akka');
+          if (k.voiceFemale) setVoiceFemale(k.voiceFemale);
+          if (k.voiceMale) setVoiceMale(k.voiceMale);
         }
         setLoaded(true);
       })
@@ -140,6 +145,8 @@ function Onboarding() {
     interests: [...interests, ...interestText.split(',').map((x) => x.trim()).filter(Boolean)].join(', '),
     persona,
     tutorGender,
+    voiceFemale,
+    voiceMale,
   });
 
   const submit = async () => {
@@ -379,6 +386,22 @@ function Onboarding() {
                   </div>
                 </Field>
               )}
+              <Field label="Teacher's voice: tap ▶ to listen">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <VoiceChoice
+                    title="Female teachers (Akka, Strict Teacher, Dr. Explorer)"
+                    options={VOICE_OPTIONS.female}
+                    value={voiceFemale}
+                    onChange={setVoiceFemale}
+                  />
+                  <VoiceChoice
+                    title="Male teachers (Anna, Kathai Thaatha)"
+                    options={VOICE_OPTIONS.male}
+                    value={voiceMale}
+                    onChange={setVoiceMale}
+                  />
+                </div>
+              </Field>
             </div>
           )}
 
@@ -462,5 +485,74 @@ export default function OnboardingPage() {
     <Suspense>
       <Onboarding />
     </Suspense>
+  );
+}
+
+/** Two voices to pick from, each with a ▶ sample from the local voice service. */
+function VoiceChoice({
+  title,
+  options,
+  value,
+  onChange,
+}: {
+  title: string;
+  options: VoiceOption[];
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  const [playing, setPlaying] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const play = async (id: string) => {
+    setError('');
+    audio.current?.pause();
+    setPlaying(id);
+    try {
+      const r = await fetch('/api/vz/voice-preview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ voice: id }),
+      });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({})))?.error || `HTTP ${r.status}`);
+      const url = URL.createObjectURL(await r.blob());
+      const a = new Audio(url);
+      audio.current = a;
+      a.onended = () => setPlaying(null);
+      await a.play();
+    } catch (e) {
+      setPlaying(null);
+      setError((e as Error).message);
+    }
+  };
+  return (
+    <div className="rounded-2xl border border-slate-200 p-3 dark:border-white/10">
+      <div className="mb-2 text-xs text-slate-500">{title}</div>
+      <div className="grid gap-2">
+        {options.map((v) => (
+          <div
+            key={v.id}
+            className={cn(
+              'flex items-center gap-3 rounded-xl border p-2',
+              value === v.id ? 'border-violet-500 ring-2 ring-violet-500/20' : 'border-slate-200 dark:border-white/10',
+            )}
+          >
+            <button
+              type="button"
+              aria-label={`Play ${v.name}`}
+              onClick={() => void play(v.id)}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-600 text-white hover:bg-violet-500"
+            >
+              {playing === v.id ? <Loader2 className="h-4 w-4 animate-spin" /> : '▶'}
+            </button>
+            <button type="button" onClick={() => onChange(v.id)} className="min-w-0 flex-1 text-left">
+              <div className="text-sm font-medium">{v.name}</div>
+              <div className="text-xs text-slate-500">{v.note}</div>
+            </button>
+            {value === v.id && <span className="text-xs font-medium text-violet-600">Selected</span>}
+          </div>
+        ))}
+      </div>
+      {error && <p className="mt-2 text-xs text-red-600">Could not play the sample: {error}</p>}
+    </div>
   );
 }

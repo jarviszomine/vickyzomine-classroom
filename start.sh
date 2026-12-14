@@ -42,7 +42,7 @@ PERSISTENCE_POSTGRES_PASSWORD=$(rand 24)
 EOF
   chmod 600 .env.local
 fi
-[[ -f openmaic.yml ]] || cp vickyzomine.yml openmaic.yml
+cp vickyzomine.yml openmaic.yml   # always the current model setup (not edited by hand)
 set -a; source .env.local; set +a
 export PERSISTENCE_POSTGRES_PASSWORD
 

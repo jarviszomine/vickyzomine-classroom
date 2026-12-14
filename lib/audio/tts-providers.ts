@@ -444,21 +444,31 @@ async function generateLemonadeTTS(
   const modelId = config.modelId || TTS_PROVIDERS['lemonade-tts'].defaultModelId;
   const voice = config.voice || 'af_heart';
 
-  const response = await ttsFetch(config, `${baseUrl}/audio/speech`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      ...getBackendAuthHeaders(config.apiKey),
-    },
-    body: JSON.stringify({
-      model: modelId,
-      input: text,
-      voice,
-      speed: config.speed || 1.0,
-      response_format: config.format || 'wav',
-    }),
-    signal,
-  });
+  const request = (model: string) =>
+    ttsFetch(config, `${baseUrl}/audio/speech`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        ...getBackendAuthHeaders(config.apiKey),
+      },
+      body: JSON.stringify({
+        model,
+        input: text,
+        voice,
+        speed: config.speed || 1.0,
+        response_format: config.format || 'wav',
+        // Vickyzomine: Kokoro's Indian voices (hf_*, hm_*) read English text with
+        // English pronunciation and an Indian accent.
+        ...(/^h[fm]_/.test(voice) && !/[\u0900-\u0DFF]/.test(text) ? { lang_code: 'a' } : {}),
+      }),
+      signal,
+    });
+  let response = await request(modelId);
+  // Vickyzomine: Kokoro-FastAPI names the model "kokoro" and refuses "kokoro-v1".
+  if (response.status === 400 && modelId === 'kokoro-v1' && typeof response.clone === 'function') {
+    const detail = await response.clone().text().catch(() => '');
+    if (/model/i.test(detail)) response = await request('kokoro');
+  }
 
   if (!response.ok) {
     throwIfTtsRateLimited('Lemonade', response.status, response.headers?.get('retry-after'));

@@ -43,7 +43,7 @@ if (-not (Test-Path .env.local)) {
     "PERSISTENCE_POSTGRES_PASSWORD=$(New-Secret 24)"
   ) | Set-Content -Encoding ascii .env.local
 }
-if (-not (Test-Path openmaic.yml)) { Copy-Item vickyzomine.yml openmaic.yml }
+Copy-Item vickyzomine.yml openmaic.yml -Force   # always the current model setup
 $envs = @{}
 Get-Content .env.local | Where-Object { $_ -match '^[A-Z_]+=' } | ForEach-Object { $k, $v = $_ -split '=', 2; $envs[$k] = $v }
 $env:PERSISTENCE_POSTGRES_PASSWORD = $envs['PERSISTENCE_POSTGRES_PASSWORD']

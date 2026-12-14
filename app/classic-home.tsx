@@ -143,7 +143,8 @@ interface FormState {
 
 const initialFormState: FormState = {
   requirement: '',
-  interactiveMode: false,
+  // Vickyzomine: games and activities first by default.
+  interactiveMode: true,
   vocationalTestMode: false,
 };
 
@@ -230,8 +231,8 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
     }
     try {
       const savedInteractiveMode = localStorage.getItem(INTERACTIVE_MODE_STORAGE_KEY);
-      if (savedInteractiveMode === 'true') {
-        setForm((prev) => ({ ...prev, interactiveMode: true }));
+      if (savedInteractiveMode !== null) {
+        setForm((prev) => ({ ...prev, interactiveMode: savedInteractiveMode === 'true' }));
       }
     } catch {
       /* localStorage unavailable */

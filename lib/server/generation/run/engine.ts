@@ -1005,10 +1005,11 @@ async function executeClaimedRun(
     );
     // The narrator as the browser's registry finds it: the built-in agents
     // first, then the owner's custom agents, then the course's generated roster.
+    // Vickyzomine: the course's own teacher (with the voice the parent picked) comes first.
     const teacher = pickNarratorAgent([
+      ...(agents().agents.generatedAgentConfigs ?? []).map((agent) => rosterAgent(agent, true)),
       ...builtInAgents(),
       ...(agents().agents.customAgents ?? []).map((agent) => rosterAgent(agent, false)),
-      ...(agents().agents.generatedAgentConfigs ?? []).map((agent) => rosterAgent(agent, true)),
     ]);
     const bound = teacher?.voiceConfig;
     const { speed } = slotVoice(target, input.voice);

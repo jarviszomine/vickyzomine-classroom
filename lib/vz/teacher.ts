@@ -6,6 +6,7 @@ import type { GeneratedAgentConfig } from '@/lib/types/stage';
 import { getBuiltInAgent } from '@/lib/orchestration/registry/built-in';
 import { getPersona, teacherFor } from './personas';
 import { activeKid } from './store';
+import { VOICE_MODEL_ID, VOICE_PROVIDER_ID, voiceFor } from './voices';
 
 export function vzTeacherAgent(): GeneratedAgentConfig | null {
   const kid = activeKid();
@@ -21,6 +22,10 @@ export function vzTeacherAgent(): GeneratedAgentConfig | null {
     avatar: t.avatar,
     color: t.color,
     priority: 10,
+    // Natural voice from the local voice service, when it is set up.
+    ...(process.env.VZ_VOICE_URL
+      ? { voiceConfig: { providerId: VOICE_PROVIDER_ID, modelId: VOICE_MODEL_ID, voiceId: voiceFor(t.gender, kid) } }
+      : {}),
     voiceDesign: {
       identity: `${t.gender} teacher`,
       gender: t.gender,

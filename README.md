@@ -14,6 +14,8 @@ Type a topic, and an AI teacher, AI classmates, slides, a whiteboard, hands-on a
   - **Claude subscription** (Pro / Max): uses Claude Code on your computer, signed in with your own Claude account.
   - **API key**: OpenAI, Google Gemini (free tier), OpenRouter, DeepSeek, Groq, a local Ollama, or any OpenAI-compatible endpoint.
 - **Onboard each child.** Name, age, class, board (Samacheer, CBSE, ICSE…), language (English, Tanglish or Tamil), subjects, where they're strong, where they need help, and their interests.
+- **Natural teacher voices, free:** Kokoro (open-source) runs on your computer. Pick 1 of 2 female and 1 of 2 male voices (Indian accent available) during onboarding; tap ▶ to listen.
+- **Games first:** classes open with a game or activity and mix hands-on widgets with short picture slides, ending with a quiz game.
 - **Pick an AI tutor persona:** Friendly Akka/Anna 🤗, Strict Teacher 📏, Fun Storyteller 📖 or Science Explorer 🔬.
 - **Every class is personalized.** The child's profile and the tutor's teaching style go into every request: the outline, the slides, narration, quizzes and classroom chat.
 - **Suggested lessons** on the home page come from each child's weak and strong subjects and their interests.
@@ -22,7 +24,7 @@ Type a topic, and an AI teacher, AI classmates, slides, a whiteboard, hands-on a
 
 ## Install
 
-**You need:** a Mac, Windows or Linux computer with 8 GB of RAM and about 5 GB of free disk, and **[Docker Desktop](https://www.docker.com/products/docker-desktop/)** (free).
+**You need:** a Mac, Windows or Linux computer with 8 GB of RAM (16 GB is smoother) and about 8 GB of free disk, and **[Docker Desktop](https://www.docker.com/products/docker-desktop/)** (free).
 For the *Claude subscription* option you also need **[Node.js](https://nodejs.org)** (the LTS version).
 
 1. **Download** this project: the green **Code** button above → **Download ZIP**, then unzip it (double-click the zip).
@@ -35,7 +37,7 @@ For the *Claude subscription* option you also need **[Node.js](https://nodejs.or
 | Windows | right-click the zip → **Extract All**, then double-click **start.bat** in the extracted folder (if Windows warns you: *More info* → *Run anyway*) | double-click **stop.bat** |
 | Linux | `bash start.sh` in a terminal | `bash stop.sh` |
 
-The first start downloads the app (about 1 GB, a few minutes). Later starts take seconds. Your browser opens the classroom at **http://localhost:3000** (another number like 3001 if 3000 is busy):
+The first start downloads the app and its natural-voice engine (about 2.5 GB, 5–10 minutes). Later starts take seconds. Your browser opens the classroom at **http://localhost:3000** (another number like 3001 if 3000 is busy):
 
 1. **Connect your AI**: choose ChatGPT, Claude or an API key, then click *Test & continue*.
 2. **Tell us about your child**: four quick steps.
@@ -63,7 +65,7 @@ Then pick **Claude subscription** in *AI setup* and click **Sign in with Claude*
 
 **Can the AI make mistakes?** Yes. Watch the first few classes with your child and compare with the textbook. The tutor is told to keep everything age-appropriate and to stay on learning, but you know your child best.
 
-**Voices?** Narration uses your browser's built-in voices (free). For more natural voices, add a TTS provider in *Settings → Model Services → Text-to-Speech*.
+**Voices?** The teacher speaks with Kokoro, a free natural-voice engine that runs on your computer (the `voice` container). Change a child's voice in *Edit profile & tutor*. Tamil-script lessons fall back to your browser's voice.
 
 **Change the AI or a child's profile later?** Click the child's name on the home page. The menu has *Edit profile & tutor*, *Add another child* and *AI setup*.
 

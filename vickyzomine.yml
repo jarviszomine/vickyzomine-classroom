@@ -3,14 +3,19 @@
 #   - ChatGPT subscription: "Continue with ChatGPT" (official sign-in, nothing to install)
 #   - Claude subscription:  uses the Claude Code CLI on this computer, through vz-helper
 #   - API key:              any OpenAI-compatible endpoint (OpenAI, Gemini, OpenRouter, Groq, Ollama...)
-# The start script copies this file to openmaic.yml and sets the two variables below.
+# The start script copies this file to openmaic.yml on every start and sets the variables below.
 providers:
   subscription:
     preset: openai-compatible
     baseUrl: ${VZ_HELPER_URL}/v1
     apiKey: ${VZ_HELPER_TOKEN}
     models: [claude-sonnet, claude-opus, claude-haiku, chatgpt-codex]
+  # Natural teacher voices: Kokoro in the "voice" container (see docker-compose.yml).
+  kokoro:
+    preset: lemonade-tts
+    baseUrl: ${VZ_VOICE_URL}
+  # The browser's own voices, a fallback when the voice service is off.
   browser-voice:
     preset: browser-native-tts
 slots:
-  tts: browser-voice
+  tts: kokoro:kokoro-v1

@@ -51,6 +51,8 @@ services:
     environment:
       - VZ_HELPER_URL=${VZ_HELPER_URL:-http://host.docker.internal:8796}
       - VZ_DATA_DIR=/app/data/vz
+      # Natural teacher voices (the "voice" service below).
+      - VZ_VOICE_URL=${VZ_VOICE_URL:-http://voice:8880/v1}
       # "Sign in with ChatGPT" (official, personal installations only).
       - OPENMAIC_CHATGPT_PLAN_ENABLED=true
       # Lets the app call the helper and a local Ollama on this computer.
@@ -90,6 +92,16 @@ services:
     # Pairs with OPENMAIC_AGENT_RUNTIME_STOP_TIMEOUT_MS in
     # docker-compose.defaults.env, which must stay below it.
     stop_grace_period: 30s
+
+  # Vickyzomine: natural teacher voices. Kokoro (open-source, Apache-2.0) through
+  # Kokoro-FastAPI, running on this computer: no account, no API key, no cost.
+  # Only the classroom can reach it (no published port).
+  voice:
+    image: ${VZ_VOICE_IMAGE:-ghcr.io/remsky/kokoro-fastapi-cpu@sha256:f54c5960c2b9387f6349080a9944f8bc7e8cdb98a4ef9238cb0b0f9ff9795f44}
+    expose:
+      - '8880'
+    mem_limit: 3g
+    restart: unless-stopped
 
   # PostgreSQL for the app-embedded persistence API. Started by default; the
   # app waits for its health check. Its port is not published to the host here;

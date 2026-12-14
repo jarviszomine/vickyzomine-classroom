@@ -19,6 +19,8 @@ const kid = z.object({
   interests: z.string().trim().max(300).default(''),
   persona: z.enum(['akka-anna', 'strict-teacher', 'storyteller', 'science-explorer']),
   tutorGender: z.enum(['akka', 'anna']).optional(),
+  voiceFemale: z.string().trim().max(40).optional(),
+  voiceMale: z.string().trim().max(40).optional(),
   avatar: z.string().max(16).default('🧒'),
 });
 

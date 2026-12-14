@@ -160,20 +160,20 @@ export function lessonIdeas(kid: KidProfile): { label: string; prompt: string; t
     ideas.push({
       tone: 'help',
       label: `Help with ${s}`,
-      prompt: `Help ${kid.name} with ${s}. Pick one important ${kid.grade}${board} ${s} topic that students usually find hard, explain it slowly step by step with lots of examples, check understanding along the way, and end with a 5-question quiz. About 15 minutes.`,
+      prompt: `Help ${kid.name} with ${s}. Pick one important ${kid.grade}${board} ${s} topic that students usually find hard. Start with a fun game, then teach it slowly through hands-on activities, games and picture slides, checking understanding along the way, and end with a quiz game. About 15 minutes.`,
     });
   for (const s of kid.strong.slice(0, 2))
     ideas.push({
       tone: 'strong',
       label: `${s} challenge`,
-      prompt: `${kid.name} is strong in ${s}. Make a fun ${kid.grade} ${s} challenge class: a slightly harder topic just beyond the syllabus, with puzzles and a 5-question quiz. About 15 minutes.`,
+      prompt: `${kid.name} is strong in ${s}. Make a fun ${kid.grade} ${s} challenge class: a slightly harder topic just beyond the syllabus, taught through puzzles, games and hands-on activities, ending with a quiz game. About 15 minutes.`,
     });
   const interest = kid.interests.split(',').map((x) => x.trim()).filter(Boolean)[0];
   if (interest)
     ideas.push({
       tone: 'fun',
       label: `Learn with ${interest}`,
-      prompt: `Teach ${kid.name} a useful ${kid.grade} topic through ${interest}: pick a ${kid.subjects[0] ?? 'Maths'} concept that connects naturally, keep it playful, and end with a short quiz.`,
+      prompt: `Teach ${kid.name} a useful ${kid.grade} topic through ${interest}: pick a ${kid.subjects[0] ?? 'Maths'} concept that connects naturally, start with a game, keep it playful with activities and pictures, and end with a short quiz game.`,
     });
   return ideas.slice(0, 5);
 }

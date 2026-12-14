@@ -28,6 +28,9 @@ export interface KidProfile {
   persona: PersonaId;
   /** For the Akka/Anna persona: which one the child prefers. */
   tutorGender?: 'akka' | 'anna';
+  /** Natural voice ids (see lib/vz/voices.ts) for female and male teachers. */
+  voiceFemale?: string;
+  voiceMale?: string;
   avatar: string;
   createdAt: string;
 }
